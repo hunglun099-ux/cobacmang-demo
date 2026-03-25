@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Casino Tài Xỉu</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0b0f1a;
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    color: gold;
+    margin-top: 10px;
+}
+
+#money {
+    color: #00ffcc;
+    font-size: 20px;
+}
+
+.container {
+    margin-top: 20px;
+}
+
+.dice {
+    font-size: 70px;
+    margin: 20px;
+    transition: 0.3s;
+}
+
+button {
+    padding: 12px 30px;
+    margin: 10px;
+    font-size: 18px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+}
+
+.tai { background: #00c853; }
+.xiu { background: #d50000; }
+
+input {
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 8px;
+}
+
+#history {
+    margin-top: 20px;
+    font-size: 14px;
+    color: #ccc;
+}
+
+.ball {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    margin: 2px;
+}
+
+.tai-ball { background: #00ffcc; }
+.xiu-ball { background: #ff5252; }
+
+.shake {
+    animation: shake 0.5s;
+}
+
+@keyframes shake {
+    25% { transform: translate(5px); }
+    50% { transform: translate(-5px); }
+    75% { transform: translate(5px); }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎰 CASINO TÀI XỈU</h1>
+
+<div id="money"></div>
+
+<div class="container">
+    <input type="number" id="bet" placeholder="Nhập tiền cược">
+
+    <div class="dice" id="dice">🎲 🎲 🎲</div>
+
+    <button class="tai" onclick="play('tai')">TÀI</button>
+    <button class="xiu" onclick="play('xiu')">XỈU</button>
+
+    <div id="result"></div>
+</div>
+
+<div id="history"></div>
+
+<script>
+let money = localStorage.getItem("money") 
+    ? parseInt(localStorage.getItem("money")) 
+    : 1000;
+
+let history = [];
+
+updateMoney();
+
+function updateMoney() {
+    document.getElementById("money").innerText = "💰 Tiền: " + money;
+    localStorage.setItem("money", money);
+}
+
+function rollDice() {
+    return Math.floor(Math.random() * 6) + 1;
+}
+
+function play(choice) {
+    let bet = parseInt(document.getElementById("bet").value);
+
+    if (!bet || bet <= 0) {
+        alert("Nhập tiền!");
+        return;
+    }
+
+    if (bet > money) {
+        alert("Không đủ tiền!");
+        return;
+    }
+
+    let diceDiv = document.getElementById("dice");
+    diceDiv.classList.add("shake");
+
+    setTimeout(() => {
+        let d1 = rollDice();
+        let d2 = rollDice();
+        let d3 = rollDice();
+
+        let total = d1 + d2 + d3;
+
+        diceDiv.innerHTML = `🎲 ${d1} 🎲 ${d2} 🎲 ${d3}`;
+        diceDiv.classList.remove("shake");
+
+        let result = total >= 11 ? "tai" : "xiu";
+
+        // cập nhật lịch sử
+        history.unshift(result);
+        if (history.length > 20) history.pop();
+
+        renderHistory();
+
+        if (choice === result) {
+            money += bet;
+            document.getElementById("result").innerHTML =
+                `🎉 Thắng +${bet} (${total})`;
+        } else {
+            money -= bet;
+            document.getElementById("result").innerHTML =
+                `😢 Thua -${bet} (${total})`;
+        }
+
+        updateMoney();
+
+        if (money <= 0) {
+            alert("Hết tiền! Reset 1000");
+            money = 1000;
+            updateMoney();
+        }
+
+    }, 500);
+}
+
+function renderHistory() {
+    let html = "Cầu: ";
+    history.forEach(r => {
+        html += `<span class="ball ${r === 'tai' ? 'tai-ball' : 'xiu-ball'}"></span>`;
+    });
+    document.getElementById("history").innerHTML = html;
+}
+</script>
+
+</body>
+</html>
